@@ -9,7 +9,8 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
-        android:allowBackup="true"
+        android:name=".App"
+        android:allowBackup="false"
         android:usesCleartextTraffic="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -20,10 +21,10 @@
         android:theme="@style/Theme.ParqueosLaPaz"
         tools:targetApi="34">
 
-        <!-- AQUÍ VA TU API KEY DE GOOGLE MAPS -->
+        <!-- La key se lee de local.properties (MAPS_API_KEY) -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyAktI17fAz04scKHO7IC1DQXPef5PevLek" />
+            android:value="${MAPS_API_KEY}" />
 
         <activity
             android:name=".ui.activities.LoginActivity"
@@ -39,5 +40,8 @@
         <activity android:name=".ui.activities.GestionAdminsActivity" android:exported="false" />
         <activity android:name=".ui.activities.PanelAdminParqueoActivity" android:exported="false" />
         <activity android:name=".ui.activities.MapPickerActivity" android:exported="false" />
+        <activity android:name=".ui.activities.ForgotPasswordActivity" android:exported="false" />
+        <activity android:name=".ui.activities.ResetPasswordActivity" android:exported="false" />
+        <activity android:name=".ui.activities.BusquedaActivity" android:exported="false" />
     </application>
 </manifest>

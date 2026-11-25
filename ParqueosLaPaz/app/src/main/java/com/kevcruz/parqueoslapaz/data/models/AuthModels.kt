@@ -27,3 +27,26 @@ data class CrearAdminParqueoRequest(
     val parqueo_tarifa: Double,
     val parqueo_capacidad: Int = 50
 )
+
+// Modelos para restablecimiento de contraseña
+data class ForgotPasswordRequest(val email: String)
+
+data class ForgotPasswordResponse(
+    val mensaje: String,
+    val token_debug: String? = null  // Solo para desarrollo
+)
+
+data class ResetPasswordRequest(
+    val token: String,
+    val nueva_password: String
+)
+
+data class ResetPasswordResponse(val mensaje: String)
+
+data class UpdateDisponibilidadRequest(
+    val cupos_libres: Int,
+    val cupos_ocupados: Int,
+    val capacidad_total: Int,
+    val usuario_id: Int,
+    val client_updated_at: String // Nuevo campo para concurrencia
+)

@@ -1,6 +1,5 @@
 package com.kevcruz.parqueoslapaz.ui.activities
 
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -10,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import com.kevcruz.parqueoslapaz.data.api.RetrofitClient
 import com.kevcruz.parqueoslapaz.data.models.LoginRequest
 import com.kevcruz.parqueoslapaz.databinding.ActivityLoginBinding
+import com.kevcruz.parqueoslapaz.utils.SessionManager
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -26,6 +26,11 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
+        // NUEVO: Navegar a ForgotPasswordActivity
+        binding.tvForgotPassword.setOnClickListener {
+            startActivity(Intent(this, ForgotPasswordActivity::class.java))
+        }
+
         binding.tvGoToRegister.setOnClickListener {
             startActivity(Intent(this, RegisterActivity::class.java))
         }
@@ -42,10 +47,7 @@ class LoginActivity : AppCompatActivity() {
         }
         // NUEVO: Lógica para el modo invitado
         binding.btnGuest.setOnClickListener {
-            val prefs = getSharedPreferences("AppPrefs", Context.MODE_PRIVATE)
-            prefs.edit().putInt("usuario_id", 0).apply()
-            prefs.edit().putString("usuario_rol", "invitado").apply()
-            prefs.edit().putInt("usuario_parqueo_id", 0).apply()
+            SessionManager.guardarSesion(this, 0, "invitado", 0, null)
 
             startActivity(Intent(this, MainActivity::class.java))
             finish()
@@ -63,13 +65,18 @@ class LoginActivity : AppCompatActivity() {
 
                 if (response.isSuccessful && response.body() != null) {
                     val authResponse = response.body()!!
-                    val prefs = getSharedPreferences("AppPrefs", Context.MODE_PRIVATE)
-                    prefs.edit().putInt("usuario_id", authResponse.usuario!!.id).apply()
-                    prefs.edit().putString("usuario_rol", authResponse.usuario.rol).apply()
-                    prefs.edit().putInt("usuario_parqueo_id", authResponse.usuario.parqueo_id ?: 0).apply()
+                    val usuario = authResponse.usuario
+                    if (usuario == null) {
+                        Toast.makeText(this@LoginActivity, "Respuesta inválida del servidor", Toast.LENGTH_LONG).show()
+                        return@launch
+                    }
+                    SessionManager.guardarSesion(
+                        this@LoginActivity, usuario.id, usuario.rol,
+                        usuario.parqueo_id ?: 0, authResponse.token
+                    )
 
                     // ⚠️ CORRECCIÓN AQUÍ: Usar this@LoginActivity en lugar de this
-                    when (authResponse.usuario.rol) {
+                    when (usuario.rol) {
                         "admin" -> startActivity(Intent(this@LoginActivity, GestionAdminsActivity::class.java))
                         "admin_parqueo" -> startActivity(Intent(this@LoginActivity, PanelAdminParqueoActivity::class.java))
                         else -> startActivity(Intent(this@LoginActivity, MainActivity::class.java))

@@ -1,12 +1,17 @@
 package com.kevcruz.parqueoslapaz.data.api
 
 import com.kevcruz.parqueoslapaz.data.models.AuthResponse
+import com.kevcruz.parqueoslapaz.data.models.BusquedaResponse
 import com.kevcruz.parqueoslapaz.data.models.CrearAdminParqueoRequest
 import com.kevcruz.parqueoslapaz.data.models.FavoritoRequest
+import com.kevcruz.parqueoslapaz.data.models.ForgotPasswordRequest
+import com.kevcruz.parqueoslapaz.data.models.ForgotPasswordResponse
 import com.kevcruz.parqueoslapaz.data.models.LoginRequest
 import com.kevcruz.parqueoslapaz.data.models.Parqueo
 import com.kevcruz.parqueoslapaz.data.models.ParqueoCompleto
 import com.kevcruz.parqueoslapaz.data.models.RegisterRequest
+import com.kevcruz.parqueoslapaz.data.models.ResetPasswordRequest
+import com.kevcruz.parqueoslapaz.data.models.ResetPasswordResponse
 import com.kevcruz.parqueoslapaz.data.models.UpdateDisponibilidadRequest
 import retrofit2.Response
 import retrofit2.http.Body
@@ -36,9 +41,20 @@ interface ApiService {
 
     @POST("api/parqueos/favoritos")
     suspend fun toggleFavorito(@Body request: FavoritoRequest): Response<Map<String, String>>
+    @POST("api/auth/forgot-password")
+    suspend fun forgotPassword(@Body request: ForgotPasswordRequest): Response<ForgotPasswordResponse>
 
+    @POST("api/auth/reset-password")
+    suspend fun resetPassword(@Body request: ResetPasswordRequest): Response<ResetPasswordResponse>
     @GET("api/parqueos/parqueo-completo")
     suspend fun getParqueoCompleto(@Query("usuario_id") usuarioId: Int): Response<ParqueoCompleto>
+    @GET("api/parqueos/buscar")
+    suspend fun buscarParqueos(
+        @Query("query") query: String,
+        @Query("lat") lat: Double? = null,
+        @Query("lng") lng: Double? = null,
+        @Query("radio_km") radioKm: Double? = null
+    ): Response<BusquedaResponse>
     @PATCH("api/parqueos/{parqueoId}/disponibilidad")
     suspend fun updateDisponibilidad(
         @Path("parqueoId") parqueoId: Int,

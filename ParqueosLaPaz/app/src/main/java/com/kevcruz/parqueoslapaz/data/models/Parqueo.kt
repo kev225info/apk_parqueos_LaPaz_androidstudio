@@ -37,5 +37,14 @@ data class ParqueoCompleto(
     val admin_telefono: String,
     val rol: String,
     val cupos_libres: Int,
-    val cupos_ocupados: Int
+    val cupos_ocupados: Int,
+    val updated_at: String
+)
+
+// Modelos para búsqueda inteligente
+data class BusquedaResponse(
+    val resultados: List<Parqueo>,
+    val sugerencias: List<String>,
+    val mensaje: String? = null,
+    val total: Int
 )
